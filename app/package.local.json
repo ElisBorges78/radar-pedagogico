@@ -1,0 +1,25 @@
+{
+  "name": "intranet-iema",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.local.config.js --host 0.0.0.0",
+    "build": "vite build --config vite.local.config.js",
+    "preview": "vite preview --config vite.local.config.js --host 0.0.0.0 --port 3000"
+  },
+  "dependencies": {
+    "pocketbase": "0.27.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router": "7.18.4",
+    "lucide-react": "1.47.0",
+    "tailwind-merge": "3.7.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "@tailwindcss/vite": "4.3.3",
+    "tailwindcss": "4.3.3",
+    "vite": "6.4.3"
+  }
+}

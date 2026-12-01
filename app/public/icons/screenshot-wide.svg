@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#0b4f6c"/>
+  <rect width="1280" height="60" fill="#083d56"/>
+  <text x="80" y="40" font-family="Arial,sans-serif" font-size="24" font-weight="bold" fill="white">Intranet IEMA</text>
+  <rect x="0" y="60" width="240" height="660" fill="#0d3d52"/>
+  <text x="640" y="360" font-family="Arial,sans-serif" font-size="48" font-weight="bold" fill="white" text-anchor="middle">Dashboard Intranet IEMA</text>
+</svg>

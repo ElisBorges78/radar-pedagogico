@@ -4,11 +4,11 @@ import { BrowserRouter } from "react-router";
 import App from "./App.jsx";
 import "./index.css";
 
-const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
-
+// One router for the whole app. The platform sets its basename for whichever base path the
+// site is served from (live, preview, snapshots), so none is passed here.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter basename={basename}>
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </StrictMode>,

@@ -1,171 +1,173 @@
-import { Link } from "react-router";
-import { twMerge } from "tailwind-merge";
-import { CircleCheck, CircleAlert, TriangleAlert, CircleX, Circle, Hourglass, RotateCcw, TrendingUp, CircleHelp } from "lucide-react";
-import { TURMAS } from "../lib/domain.js";
+import { useEffect, useRef, useState } from "react";
+import X from "icon:x";
+import AlertTriangle from "icon:triangle-alert";
+import Clock from "icon:clock";
+import CheckCircle from "icon:circle-check";
+import Minus from "icon:minus";
 
-export const cx = twMerge;
+export function Modal({ aberto, onClose, titulo, children, largo = false }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (aberto && !d.open) d.showModal();
+    if (!aberto && d.open) d.close();
+  }, [aberto]);
 
-const TONS = {
-  ok: "bg-ok-soft text-ok",
-  danger: "bg-danger-soft text-danger",
-  warn: "bg-warn-soft text-warn",
-  signal: "bg-signal-soft text-signal",
-  neutral: "bg-neutral-soft text-muted",
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onMouseDown={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+      className={`m-auto w-[calc(100%-1.5rem)] ${largo ? "max-w-2xl" : "max-w-md"} max-h-[92vh] rounded-lg border-2 border-ink bg-card p-0 text-ink shadow-[6px_6px_0_0_var(--color-ink)]`}
+    >
+      {aberto && (
+        <div className="flex max-h-[92vh] flex-col">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-amber px-4 py-3">
+            <h2 className="h-display text-2xl">{titulo}</h2>
+            <button type="button" onClick={onClose} className="btn btn-ghost btn-sm min-w-11 px-2">
+              <X className="h-5 w-5" />
+              <span className="sr-only">Fechar</span>
+            </button>
+          </div>
+          <div className="overflow-y-auto p-4 sm:p-5">{children}</div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+export function Campo({ id, label, children, dica }) {
+  return (
+    <div>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      {children}
+      {dica && <p className="mt-1 text-sm text-steel">{dica}</p>}
+    </div>
+  );
+}
+
+const estilos = {
+  atrasada: { cls: "bg-alert text-white border-alert", Icon: AlertTriangle, rotulo: "Atrasada" },
+  proxima: { cls: "bg-warn-soft text-ink border-ink", Icon: Clock, rotulo: "Próxima" },
+  ok: { cls: "bg-ok-soft text-ok border-ok", Icon: CheckCircle, rotulo: "Em dia" },
+  sem: { cls: "bg-white text-steel border-steel", Icon: Minus, rotulo: "Sem agenda" },
+  zerado: { cls: "bg-alert text-white border-alert", Icon: AlertTriangle, rotulo: "Zerado" },
+  baixo: { cls: "bg-warn-soft text-ink border-ink", Icon: AlertTriangle, rotulo: "Estoque baixo" },
 };
 
-export function Badge({ tom = "neutral", icon: Icon, children, className }) {
+export function Selo({ nivel, rotulo }) {
+  const e = estilos[nivel] || estilos.sem;
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap", TONS[tom], className)}>
-      {Icon && <Icon className="size-3.5 shrink-0" aria-hidden="true" />}
-      {children}
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold ${e.cls}`}>
+      <e.Icon className="h-4 w-4" aria-hidden="true" />
+      {rotulo || e.rotulo}
     </span>
   );
 }
 
-const NOTA = {
-  aprovado: ["ok", CircleCheck, "Aprovado"],
-  reprovado: ["danger", CircleX, "Reprovado"],
-  recuperacao: ["warn", RotateCcw, "Recuperação"],
-  risco: ["warn", TriangleAlert, "Em risco"],
-  andamento: ["signal", TrendingUp, "Em andamento"],
-  "sem-dados": ["neutral", Hourglass, "Sem notas"],
-};
-const FREQ = {
-  reprovado: ["danger", CircleX, "Reprovado por falta"],
-  critica: ["danger", CircleAlert, "Frequência crítica"],
-  atencao: ["warn", TriangleAlert, "Atenção"],
-  regular: ["ok", CircleCheck, "Regular"],
-  "sem-dados": ["neutral", Hourglass, "Sem frequência"],
-};
-const SITUACAO = {
-  "reprovado-falta": ["danger", CircleX, "Reprovado por falta"],
-  reprovado: ["danger", CircleX, "Reprovado"],
-  recuperacao: ["warn", RotateCcw, "Recuperação"],
-  aprovado: ["ok", CircleCheck, "Aprovado"],
-  andamento: ["signal", TrendingUp, "Em andamento"],
-  "sem-dados": ["neutral", Circle, "Sem dados"],
-};
-
-export function BadgeNota({ status, className }) {
-  const [t, i, l] = NOTA[status] || NOTA["sem-dados"];
-  return <Badge tom={t} icon={i} className={className}>{l}</Badge>;
-}
-export function BadgeFreq({ status, className }) {
-  const [t, i, l] = FREQ[status] || FREQ["sem-dados"];
-  return <Badge tom={t} icon={i} className={className}>{l}</Badge>;
-}
-export function BadgeSituacao({ status, className }) {
-  const [t, i, l] = SITUACAO[status] || SITUACAO["sem-dados"];
-  return <Badge tom={t} icon={i} className={className}>{l}</Badge>;
-}
-
-export function Card({ className, children, as: Tag = "div", ...rest }) {
+export function Vazio({ icone: Icone, titulo, children }) {
   return (
-    <Tag className={cx("rounded-2xl border border-line bg-white p-5 shadow-xs", className)} {...rest}>
-      {children}
-    </Tag>
+    <div className="card flex flex-col items-center gap-2 px-6 py-10 text-center">
+      {Icone && <Icone className="h-9 w-9 text-steel" aria-hidden="true" />}
+      <p className="h-display text-2xl">{titulo}</p>
+      <div className="max-w-md text-steel">{children}</div>
+    </div>
   );
 }
 
-export function PageHeader({ eyebrow, titulo, children, acoes }) {
+export function Carregando() {
   return (
-    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow && <p className="mb-1 text-xs font-bold tracking-[0.14em] text-signal uppercase">{eyebrow}</p>}
-        <h1 className="text-3xl font-extrabold leading-tight text-balance sm:text-4xl">{titulo}</h1>
-        {children && <p className="mt-2 text-base text-muted text-pretty">{children}</p>}
+    <div className="card px-6 py-10 text-center text-steel" role="status">
+      Carregando informações…
+    </div>
+  );
+}
+
+export function Aviso({ tipo = "info", children }) {
+  const cls =
+    tipo === "erro"
+      ? "border-alert bg-alert-soft text-alert"
+      : tipo === "ok"
+        ? "border-ok bg-ok-soft text-ok"
+        : "border-ink bg-warn-soft text-ink";
+  return (
+    <div role={tipo === "erro" ? "alert" : "status"} className={`rounded-md border-2 px-3 py-2 text-sm font-semibold ${cls}`}>
+      {children}
+    </div>
+  );
+}
+
+export function Cabecalho({ titulo, sub, children }) {
+  return (
+    <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="h-display text-4xl sm:text-5xl">{titulo}</h1>
+        {sub && <p className="mt-2 max-w-2xl text-steel">{sub}</p>}
       </div>
-      {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
+      {children && <div className="no-print flex flex-wrap gap-2">{children}</div>}
     </header>
   );
 }
 
-const BTN = {
-  primario: "bg-ink text-white hover:bg-ink-2 border border-ink",
-  sinal: "bg-signal text-white hover:bg-[#095a5a] border border-signal",
-  claro: "bg-white text-ink hover:bg-neutral-soft border border-line",
-  perigo: "bg-white text-danger hover:bg-danger-soft border border-danger",
-};
-export function botao(variante = "primario", extra) {
-  return cx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-    BTN[variante],
-    extra,
-  );
+async function reduzirFoto(arquivo) {
+  try {
+    if (arquivo.size < 400 * 1024) return arquivo;
+    const bmp = await createImageBitmap(arquivo);
+    const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * escala);
+    c.height = Math.round(bmp.height * escala);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.8));
+    if (!blob || blob.size >= arquivo.size) return arquivo;
+    return new File([blob], arquivo.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return arquivo;
+  }
 }
 
-export function Campo({ id, rotulo, children, dica, className }) {
+export function CampoFotos({ id, label, dica, multiplo, arquivos, onChange }) {
+  const [urls, setUrls] = useState([]);
+  useEffect(() => {
+    const u = arquivos.map((a) => URL.createObjectURL(a));
+    setUrls(u);
+    return () => u.forEach((x) => URL.revokeObjectURL(x));
+  }, [arquivos]);
   return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{rotulo}</label>
-      {children}
-      {dica && <p className="mt-1 text-xs text-muted">{dica}</p>}
+    <div>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        multiple={multiplo}
+        className="input file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-semibold file:text-white"
+        onChange={async (e) => {
+          const lista = Array.from(e.target.files || []).slice(0, multiplo ? 6 : 1);
+          onChange(await Promise.all(lista.map(reduzirFoto)));
+        }}
+      />
+      {dica && <p className="mt-1 text-sm text-steel">{dica}</p>}
+      {urls.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {urls.map((u, i) => (
+            <li key={u}>
+              <img src={u} alt={`Pré-visualização da foto ${i + 1}`} className="h-20 w-20 rounded-md border border-ink object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
-  );
-}
-
-export const inputCls = "min-h-11 w-full rounded-xl border border-[#9a9380] bg-white px-3 py-2 text-base text-ink";
-
-export function SeletorTurma({ id, valor, onChange, incluirTodas = false, rotuloTodas = "Todas as turmas", className }) {
-  return (
-    <select id={id} value={valor} onChange={(e) => onChange(e.target.value)} className={cx(inputCls, className)}>
-      {incluirTodas && <option value="todas">{rotuloTodas}</option>}
-      <optgroup label="1ª série">
-        {TURMAS.filter((t) => t.serie === 1).map((t) => (
-          <option key={t.codigo} value={t.codigo}>Turma {t.codigo}</option>
-        ))}
-      </optgroup>
-      <optgroup label="2ª série">
-        {TURMAS.filter((t) => t.serie === 2).map((t) => (
-          <option key={t.codigo} value={t.codigo}>Turma {t.codigo}</option>
-        ))}
-      </optgroup>
-    </select>
-  );
-}
-
-export function Vazio({ icon: Icon, titulo, children, acao }) {
-  return (
-    <div className="rounded-2xl border-2 border-dashed border-[#b9b19b] bg-white/60 px-6 py-10 text-center">
-      {Icon && <Icon className="mx-auto mb-3 size-9 text-signal" aria-hidden="true" />}
-      <h2 className="text-xl font-bold">{titulo}</h2>
-      {children && <p className="mx-auto mt-2 max-w-md text-muted">{children}</p>}
-      {acao && <div className="mt-5 flex justify-center">{acao}</div>}
-    </div>
-  );
-}
-
-export function Barra({ pct, className }) {
-  return (
-    <div className={cx("h-3 w-full overflow-hidden rounded-full bg-neutral-soft", className)} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso">
-      <div className="h-full rounded-full bg-signal transition-all" style={{ width: `${pct}%` }} />
-    </div>
-  );
-}
-
-export function Legenda({ className }) {
-  const itens = [
-    ["Aprovado", "ok", "A média projetada já alcança o mínimo para passar."],
-    ["Em andamento", "signal", "Ainda faltam avaliações; a projeção mostra quanto o aluno precisa tirar."],
-    ["Recuperação", "warn", "A média ficou abaixo do mínimo, mas dentro da faixa de recuperação."],
-    ["Reprovado", "danger", "Mesmo com a nota máxima nas avaliações restantes, não alcança a média."],
-    ["Reprovado por falta", "danger", "A frequência ficou abaixo do mínimo exigido, independentemente das notas."],
-    ["Frequência crítica / Atenção", "warn", "A frequência está perto do limite: dá tempo de agir."],
-  ];
-  return (
-    <details className={cx("group rounded-2xl border border-line bg-white", className)}>
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 font-semibold text-ink">
-        <CircleHelp className="size-5 text-signal" aria-hidden="true" /> O que significa cada situação?
-      </summary>
-      <ul className="grid gap-3 border-t border-line p-4 sm:grid-cols-2">
-        {itens.map(([nome, tom, texto]) => (
-          <li key={nome} className="flex flex-col items-start gap-1">
-            <Badge tom={tom}>{nome}</Badge>
-            <span className="text-sm text-muted">{texto}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="px-4 pb-4 text-sm text-muted">Os limites (média, recuperação e frequência mínima) podem ser ajustados em <Link to="/criterios" className="font-semibold text-signal underline underline-offset-4">Critérios</Link>.</p>
-    </details>
   );
 }

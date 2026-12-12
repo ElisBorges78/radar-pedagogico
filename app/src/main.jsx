@@ -4,19 +4,12 @@ import { BrowserRouter } from "react-router";
 import App from "./App.jsx";
 import "./index.css";
 
-// One router for the whole app. The platform sets its basename for whichever base path the
-// site is served from (live, preview, snapshots), so none is passed here.
+const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <App />
     </BrowserRouter>
   </StrictMode>,
 );
-
-// Registro simples que habilita a instalação como aplicativo (só na versão final).
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  });
-}

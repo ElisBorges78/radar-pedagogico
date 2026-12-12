@@ -48,7 +48,7 @@ export const pontosDoMapa = [
     y: 60,
     foto: '/static/stock_marisqueira-836ce7-3.jpg',
     relato: '"Todo ano, no começo da temporada, as mulheres mais velhas da comunidade se reúnem nessa pedra. É uma tradição. Rezamos, agradecemos, e só depois entramos na maré."',
-    autora: 'Joana Ferreira',
+    autora: 'Raimunda Lima',
     descricao: 'Ponto sagrado da comunidade. Local de ritual de agradecimento e proteção antes das temporadas de coleta.',
   },
   {

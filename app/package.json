@@ -9,7 +9,6 @@
     "build:prod": "vite build",
     "preview": "vite preview"
   },
-  "dependencies": {
-    "pdfjs-dist": "^6.5.438"
-  }
+  "dependencies": {},
+  "devDependencies": {}
 }

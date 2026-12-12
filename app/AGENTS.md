@@ -1,5 +1,6 @@
 # Project Setup
 
+Last updated: 2026-09-15
 
 Factual state of this project, for the assistant's reference. Record project
 state here only — structure, installed packages, active patterns. Keep it brief.
@@ -23,7 +24,8 @@ no double-invocation).
 Provided by the platform (available at runtime — never add these to
 `package.json`): React, react-dom, react-router, Vite, @vitejs/plugin-react,
 lucide-react, pocketbase, `tailwind-merge`, and the Tailwind v4 engine itself.
-The project's own package is `pdfjs-dist` (reads edital PDFs). Do not `npm install` anything for styling.
+This project has **no dependencies of its own** — `package.json` is empty and
+there is no `node_modules`. Do not `npm install` anything for styling.
 
 ## Tailwind v4 notes
 
@@ -60,17 +62,19 @@ package.json · vite.config.js · tailwind.config.cjs
 
 `dist/` is committed (the deploy reads from it); `node_modules/` is ignored.
 
-## Project notes
+## Starting point
 
-- docs/gabarito.md — the Gabarito study-plan platform (routes, parser, plan generator, data). Read before working on it.
-- Theme tokens (paper/ink/marker colours, Fraunces + Hanken Grotesk) live in the `@theme` block of `src/index.css`; shared classes `.btn`, `.card`, `.field`, `.chip`, `.check`, `.marker` are in the same file.
+`App.jsx` ships a placeholder welcome page. Replace its contents with whatever
+the user is building. Also replace the placeholder `<title>`, meta
+description and `public/favicon.svg` with ones that match the
+business — see your instructions for the full checklist.
 
 ## Routing & asset paths
 
 The published `dist/` is served from more than one base path (the live site at
 `/`, and read-only history snapshots under a longer prefix). The build uses a
 relative asset base plus a `<base href>` in `index.html` so the same output
-works from any of them — so these rules keep links and assets from breaking:
+works from any of them — so two rules keep links and assets from breaking:
 
 - **Never hardcode root-absolute URLs** (a leading `/`) for in-app assets or
   links — `/logo.png`, `/about`, `fetch("/data.json")`. Import assets
@@ -81,19 +85,19 @@ works from any of them — so these rules keep links and assets from breaking:
     resolves the same on every base path (live, preview, snapshots) because it's
     mapped outside the app, not bundled into `dist/`. Reference these **exactly**
     as `/static/<file>` (e.g. `<img src="/static/photo.jpg">`) — leading slash and
-    all. Never copy a `static/` asset into the app (`public/`, `src/`) and never
-    reach it with a relative `../` path. (The get-image skill saves design images
-    into `static/` and prints the `/static/<file>` path to use verbatim.)
-  - **Exception — `/.sfs/…`, the fonts.** The platform serves Google Fonts at
-    the fixed path `/.sfs/css2?family=…`, the same on every base path. Load
-    them exactly as your instructions say: one
-    `<link vite-ignore rel="stylesheet" href="/.sfs/css2?family=…&display=swap" />`
-    in `index.html`, leading slash and `vite-ignore` included. Never make it
-    relative.
-  - These two are the only allowed root-absolute paths.
-- **The router is already set up.** `src/main.jsx` wraps the app in one
-  `<BrowserRouter>`, and the platform gives it the right basename for whichever
-  base path the site is served from (live, preview, snapshots), so pass none.
-  Add pages as `<Route>`s inside a `<Routes>` in `App.jsx`, and link with
-  `<Link>`/`<NavLink>` from `react-router`. Never add a second router, and never
-  swap this one for a `HashRouter`.
+    all. This is the one allowed root-absolute path. Never copy a `static/` asset
+    into the app (`public/`, `src/`) and never reach it with a relative `../`
+    path. (The get-image skill saves design images into `static/` and prints the
+    `/static/<file>` path to use verbatim.)
+- **If you add a router**, set its basename from the document base, never a
+  literal `/`:
+
+  ```jsx
+  import { createBrowserRouter } from "react-router";
+  // strip the trailing slash; "/" becomes "" which react-router wants
+  const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
+  const router = createBrowserRouter(routes, { basename });
+  ```
+
+  (or `<BrowserRouter basename={basename}>`). This makes the app mount
+  correctly whether served from `/` or a longer prefix.

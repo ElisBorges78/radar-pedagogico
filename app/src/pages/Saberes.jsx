@@ -1,4 +1,3 @@
-import Acervo from "../components/Acervo.jsx";
 import { useState } from 'react';
 import { saberes } from '../data/saberes.js';
 
@@ -93,13 +92,11 @@ export default function Saberes() {
                   </p>
                 </blockquote>
                 <p className="text-sand-400 text-sm font-body font-medium">— {saber.autora}</p>
-                <Acervo compacto secao={`saber-${saber.id}`} titulo="Fotos e vídeos desta curiosidade" />
               </div>
             </div>
           </div>
         )}
       </div>
-      <Acervo secao="saberes" titulo="Registros do território" subtitulo="Imagens e vídeos da pesquisa de campo" />
     </main>
   );
 }

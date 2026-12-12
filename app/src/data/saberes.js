@@ -37,7 +37,7 @@ export const saberes = [
     conteudo: 'As marisqueiras têm uma linguagem própria para descrever o mar, as marés e os seres que nele vivem. Palavras como "boieiro" (corrente favorável), "tabuleiro de maré" (planície exposta na maré baixa), "caça" (a coleta em si) e "viração" (a brisa que indica a hora de voltar) fazem parte de um vocabulário que só quem vive o mar conhece. Esse léxico é também um mapa simbólico do território, uma forma de nomeá-lo e habitá-lo com intimidade.',
     foto: '/static/stock_marisqueira-836ce7-2.jpg',
     relato: '"Quando eu digo que a maré \'chamou\', todo mundo aqui sabe o que isso quer dizer. É uma língua nossa, do mangue, que não tem dicionário."',
-    autora: 'Joana Ferreira',
+    autora: 'Raimunda Lima',
   },
 ];
 
@@ -93,7 +93,7 @@ export const receitas = [
       'Suco de 1 limão',
     ],
     preparo: 'Limpe o turu retirando a parte escura. Tempere com limão, sal e alho. Refogue a cebola, adicione o turu e o leite de coco. Cozinhe em fogo baixo por 10 minutos. Finalize com pimenta e coentro. Sirva quente.',
-    ensinou: 'Joana Ferreira',
+    ensinou: 'Raimunda Lima',
     historia: 'O turu é um molusco que vive dentro dos troncos de mangue. Poucas pessoas fora da comunidade sabem prepará-lo. Esta receita da Mundica é considerada um patrimônio da comunidade.',
   },
 ];

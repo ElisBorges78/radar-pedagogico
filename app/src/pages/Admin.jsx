@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { pb } from '../lib/pb.js';
+import { saberes, receitas, tecnicas } from '../data/saberes.js';
+import { pontosDoMapa } from '../data/mapa.js';
 import AdminLogin from './AdminLogin.jsx';
 
 const TIPOS = [
@@ -16,6 +18,15 @@ const SECOES = [
   { value: 'tecnicas', label: 'Técnicas' },
   { value: 'mapa', label: 'Mapa Vivo' },
   { value: 'documentario', label: 'Documentário' },
+  { value: 'marisqueira-maria', label: 'Página da Maria das Dores' },
+  { value: 'marisqueira-joana', label: 'Página da Joana Ferreira' },
+  { value: 'marisqueira-antonia', label: 'Página da Antônia Sousa' },
+  { value: 'marisqueira-venina', label: 'Página da Venina do Mangunça' },
+  { value: 'marisqueira-tania', label: 'Página da Tânia Artesã' },
+  ...saberes.map((s) => ({ value: `saber-${s.id}`, label: `Você Sabia?: ${s.titulo}` })),
+  ...receitas.map((r) => ({ value: `receita-${r.id}`, label: `Receita: ${r.nome}` })),
+  ...tecnicas.map((t) => ({ value: `tecnica-${t.id}`, label: `Técnica: ${t.nome}` })),
+  ...pontosDoMapa.map((p) => ({ value: `ponto-${p.id}`, label: `Mapa Vivo: ${p.nome}` })),
 ];
 
 function ModalUpload({ onClose, onSalvo }) {

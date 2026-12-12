@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router';
+import Acervo from '../components/Acervo.jsx';
 import { marisqueiras } from '../data/marisqueiras.js';
 
 export default function MarisqueiraDetalhe() {
@@ -35,6 +36,7 @@ export default function MarisqueiraDetalhe() {
               src={m.foto}
               alt={`Retrato de ${m.nome}, marisqueira de Cururupu`}
               className="w-full h-full object-cover"
+              style={m.posicaoFoto ? { objectPosition: m.posicaoFoto } : undefined}
             />
           </div>
           <div className="flex flex-col justify-center">
@@ -44,7 +46,8 @@ export default function MarisqueiraDetalhe() {
             <h1 className="font-display font-black text-4xl sm:text-5xl text-white mb-2">
               {m.nome}
             </h1>
-            <p className="font-display italic text-xl text-ocean-300 mb-6">"{m.apelido}"</p>
+            <p className="font-display italic text-xl text-ocean-300 mb-6">{m.mensagem ? m.apelido : `"${m.apelido}"`}</p>
+            <h2 className="font-display font-bold text-sand-300 text-xl mb-3">Minha história</h2>
             <blockquote className="border-l-4 border-sand-500 pl-4">
               <p className="text-white font-body text-lg leading-relaxed italic">
                 "{m.historia}"
@@ -78,7 +81,25 @@ export default function MarisqueiraDetalhe() {
           </section>
         </div>
 
+        {m.mensagem && (
+          <section className="mt-8 bg-ocean-900 border border-sand-500/40 rounded-2xl p-6 sm:p-8">
+            <div className="text-2xl mb-3">💬</div>
+            <h2 className="font-display font-bold text-white text-2xl mb-4">Minha mensagem</h2>
+            <blockquote className="border-l-4 border-sand-500 pl-4">
+              <div className="space-y-4">
+                {m.mensagem.map((par, i) => (
+                  <p key={i} className="text-white font-body text-lg leading-relaxed italic">{par}</p>
+                ))}
+              </div>
+            </blockquote>
+            {m.fraseFinal && (
+              <p className="mt-6 font-display italic text-xl text-sand-300">"{m.fraseFinal}" <span aria-hidden="true">❤️</span></p>
+            )}
+          </section>
+        )}
+
         {/* Linhagem */}
+        {m.linhagem.length > 0 && (
         <section className="mt-8 bg-ocean-900 border border-ocean-700 rounded-2xl p-6">
           <div className="text-2xl mb-3">👵🏽</div>
           <h2 className="font-display font-bold text-white text-2xl mb-6">Quem me ensinou?</h2>
@@ -102,6 +123,11 @@ export default function MarisqueiraDetalhe() {
             A transmissão de saberes entre gerações — a essência do MARÉTEC.
           </p>
         </section>
+        )}
+
+        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
+          <Acervo secao={`marisqueira-${id}`} titulo={`Fotos e vídeos de ${m.nome}`} subtitulo="Registros enviados pelo projeto" />
+        </div>
 
         {/* Navegação para outras marisqueiras */}
         <div className="mt-12 text-center">

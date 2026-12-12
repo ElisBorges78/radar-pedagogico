@@ -1,3 +1,4 @@
+import Acervo from "../components/Acervo.jsx";
 import { useState } from 'react';
 import { receitas, tecnicas } from '../data/saberes.js';
 import { Link } from 'react-router';
@@ -60,6 +61,7 @@ function ReceitaModal({ receita, onClose }) {
             <p className="text-white font-body font-medium">{receita.ensinou}</p>
             <p className="text-ocean-300 font-body text-sm mt-2 leading-relaxed">{receita.historia}</p>
           </div>
+          <Acervo compacto secao={`receita-${receita.id}`} titulo="Fotos e vídeos desta receita" />
         </div>
       </div>
     </div>
@@ -115,6 +117,7 @@ function TecnicaModal({ tecnica, onClose }) {
               </div>
             ))}
           </div>
+          <Acervo compacto secao={`tecnica-${tecnica.id}`} titulo="Fotos e vídeos desta técnica" />
         </div>
       </div>
     </div>
@@ -223,6 +226,8 @@ export default function Receitas() {
           onClose={() => setTecnicaAberta(null)}
         />
       )}
+      <Acervo secao="receitas" titulo="Receitas em imagens e vídeos" subtitulo="Preparos registrados pelas marisqueiras" />
+      <Acervo secao="tecnicas" titulo="Técnicas em imagens e vídeos" subtitulo="O saber-fazer em movimento" />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 # Project Setup
 
-Last updated: 2026-09-15
+Last updated: <!-- update this after each change -->
 
 Factual state of this project, for the assistant's reference. Record project
 state here only — structure, installed packages, active patterns. Keep it brief.
@@ -49,18 +49,23 @@ This is Tailwind **v4**, not v3. Almost all utilities are identical, but:
 
 ## Structure
 
+IEMA site (Portuguese, pt-BR): courses + graduates résumé bank ("Banco de Talentos").
+
 ```
 src/
-  App.jsx      # Root component — replace with the user's app
-  main.jsx     # Entry point — renders <App/> into #root, imports index.css
-  index.css    # @import "tailwindcss" + @config bridge
-public/
-  favicon.svg  # Placeholder — replace with the user's mark
-index.html
-package.json · vite.config.js · tailwind.config.cjs
+  App.jsx                 # Routes inside shared Layout
+  components/Layout.jsx   # header, mobile menu, footer
+  components/Logo.jsx     # official IEMA logo (/static/iema-logo.png)
+  components/TalentCard.jsx
+  data/courses.js         # the 8 real IEMA courses in 4 areas (edit here)
+  lib/pb.js               # shared PocketBase client
+  pages/Home, Cursos, BancoTalentos, EnviarCurriculo, Admin, NotFound
 ```
 
-`dist/` is committed (the deploy reads from it); `node_modules/` is ignored.
+Routes: / · /cursos · /banco-de-talentos (?curso=) · /enviar-curriculo · /admin
+Data: collection `curriculos` (visitors may create with consent=true; list/view only approved=true or staff). Auth collection `staff` (closed signup) logs into /admin to approve/hide/delete. Admin login admin@iema.site exists in dev and live.
+Theme tokens in src/index.css @theme; fonts Bricolage Grotesque + Public Sans (link in index.html).
+Images: /static/stock_iema-students-3e6c8f-*.jpg
 
 ## Starting point
 
@@ -74,7 +79,7 @@ business — see your instructions for the full checklist.
 The published `dist/` is served from more than one base path (the live site at
 `/`, and read-only history snapshots under a longer prefix). The build uses a
 relative asset base plus a `<base href>` in `index.html` so the same output
-works from any of them — so two rules keep links and assets from breaking:
+works from any of them — so these rules keep links and assets from breaking:
 
 - **Never hardcode root-absolute URLs** (a leading `/`) for in-app assets or
   links — `/logo.png`, `/about`, `fetch("/data.json")`. Import assets
@@ -85,19 +90,19 @@ works from any of them — so two rules keep links and assets from breaking:
     resolves the same on every base path (live, preview, snapshots) because it's
     mapped outside the app, not bundled into `dist/`. Reference these **exactly**
     as `/static/<file>` (e.g. `<img src="/static/photo.jpg">`) — leading slash and
-    all. This is the one allowed root-absolute path. Never copy a `static/` asset
-    into the app (`public/`, `src/`) and never reach it with a relative `../`
-    path. (The get-image skill saves design images into `static/` and prints the
-    `/static/<file>` path to use verbatim.)
-- **If you add a router**, set its basename from the document base, never a
-  literal `/`:
-
-  ```jsx
-  import { createBrowserRouter } from "react-router";
-  // strip the trailing slash; "/" becomes "" which react-router wants
-  const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
-  const router = createBrowserRouter(routes, { basename });
-  ```
-
-  (or `<BrowserRouter basename={basename}>`). This makes the app mount
-  correctly whether served from `/` or a longer prefix.
+    all. Never copy a `static/` asset into the app (`public/`, `src/`) and never
+    reach it with a relative `../` path. (The get-image skill saves design images
+    into `static/` and prints the `/static/<file>` path to use verbatim.)
+  - **Exception — `/.sfs/…`, the fonts.** The platform serves Google Fonts at
+    the fixed path `/.sfs/css2?family=…`, the same on every base path. Load
+    them exactly as your instructions say: one
+    `<link vite-ignore rel="stylesheet" href="/.sfs/css2?family=…&display=swap" />`
+    in `index.html`, leading slash and `vite-ignore` included. Never make it
+    relative.
+  - These two are the only allowed root-absolute paths.
+- **The router is already set up.** `src/main.jsx` wraps the app in one
+  `<BrowserRouter>`, and the platform gives it the right basename for whichever
+  base path the site is served from (live, preview, snapshots), so pass none.
+  Add pages as `<Route>`s inside a `<Routes>` in `App.jsx`, and link with
+  `<Link>`/`<NavLink>` from `react-router`. Never add a second router, and never
+  swap this one for a `HashRouter`.

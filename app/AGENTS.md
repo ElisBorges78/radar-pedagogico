@@ -1,6 +1,6 @@
 # Project Setup
 
-Last updated: 2026-09-09
+Last updated: <!-- update this after each change -->
 
 Factual state of this project, for the assistant's reference. Record project
 state here only — structure, installed packages, active patterns. Keep it brief.
@@ -62,27 +62,23 @@ package.json · vite.config.js · tailwind.config.cjs
 
 `dist/` is committed (the deploy reads from it); `node_modules/` is ignored.
 
-## Current project: Mapa das Vozes
+## Project notes
 
-Multi-page cultural mapping platform for Maranhão, Brazil. Pages:
-- `/` — Home (hero, feature cards, map teaser, saberes highlights)
-- `/mapa` — Interactive Map (SVG map, city info panel with tabs)
-- `/saberes` — Saberes Locais (community story submissions + display)
-- `/desafios` — Desafios Semanais (quiz with coin rewards)
-- `/sobre` — About the project
-- `/personagens` — Three cultural guardian characters (Tupã, Dandara, Kofi)
+**USB Game Hub** (pt-BR) — single-page site, dark "hardware" theme (lime accent), fonts Chakra Petch / IBM Plex Sans / IBM Plex Mono declared in `@theme` in `src/index.css`.
 
-PocketBase collections: `saberes_locais` (approved=false by default), `desafios_semanais` (ativo flag).
-Typefaces: Playfair Display (display) + Nunito Sans (sans).
-Brand palette: #1a3a2a (dark green), #c44c2a (terra cotta), #f5c842 (gold), #f5edd8 (cream bg).
-Router: BrowserRouter in main.jsx with dynamic basename.
+- `src/App.jsx` — routes (`/` Home, `/kit`, 404) inside a shared Layout (header, footer, scroll-to-hash); Home = hero, library (CRUD on the `games` store), pendrive calculator (UI state only), saves guide, Windows app section.
+- `src/pages/Kit.jsx` — "Kit do pendrive" page: step-by-step, portable-game checklist (UI state only), target-PC notes, PyInstaller .exe tip.
+- `src/components/GameDialog.jsx` — add/edit game dialog; `src/lib/pb.js` shared PocketBase client; `src/lib/util.js` helpers (slugify, launch command, hub_catalog.json export).
+- Store `games`: title, save_mode (env|homedir), extra_args, exe_path, source (folder|zip|rar), size_gb, largest_file_gb, created. Open rules (no login).
+- Desktop app: the owner's Tkinter script is served at `/static/usb-game-hub.py` (adapted for Windows + Linux: Wine for .exe on Linux, per-game "save_to_usb" option; post-install import of saves/mods folder + "Importar Mods (ZIP/RAR)" button; `games` store has `save_to_usb` bool and `platform` select).
+- Dev has 3 demo games; production starts empty.
 
 ## Routing & asset paths
 
 The published `dist/` is served from more than one base path (the live site at
 `/`, and read-only history snapshots under a longer prefix). The build uses a
 relative asset base plus a `<base href>` in `index.html` so the same output
-works from any of them — so two rules keep links and assets from breaking:
+works from any of them — so these rules keep links and assets from breaking:
 
 - **Never hardcode root-absolute URLs** (a leading `/`) for in-app assets or
   links — `/logo.png`, `/about`, `fetch("/data.json")`. Import assets
@@ -93,19 +89,19 @@ works from any of them — so two rules keep links and assets from breaking:
     resolves the same on every base path (live, preview, snapshots) because it's
     mapped outside the app, not bundled into `dist/`. Reference these **exactly**
     as `/static/<file>` (e.g. `<img src="/static/photo.jpg">`) — leading slash and
-    all. This is the one allowed root-absolute path. Never copy a `static/` asset
-    into the app (`public/`, `src/`) and never reach it with a relative `../`
-    path. (The get-image skill saves design images into `static/` and prints the
-    `/static/<file>` path to use verbatim.)
-- **If you add a router**, set its basename from the document base, never a
-  literal `/`:
-
-  ```jsx
-  import { createBrowserRouter } from "react-router";
-  // strip the trailing slash; "/" becomes "" which react-router wants
-  const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
-  const router = createBrowserRouter(routes, { basename });
-  ```
-
-  (or `<BrowserRouter basename={basename}>`). This makes the app mount
-  correctly whether served from `/` or a longer prefix.
+    all. Never copy a `static/` asset into the app (`public/`, `src/`) and never
+    reach it with a relative `../` path. (The get-image skill saves design images
+    into `static/` and prints the `/static/<file>` path to use verbatim.)
+  - **Exception — `/.sfs/…`, the fonts.** The platform serves Google Fonts at
+    the fixed path `/.sfs/css2?family=…`, the same on every base path. Load
+    them exactly as your instructions say: one
+    `<link vite-ignore rel="stylesheet" href="/.sfs/css2?family=…&display=swap" />`
+    in `index.html`, leading slash and `vite-ignore` included. Never make it
+    relative.
+  - These two are the only allowed root-absolute paths.
+- **The router is already set up.** `src/main.jsx` wraps the app in one
+  `<BrowserRouter>`, and the platform gives it the right basename for whichever
+  base path the site is served from (live, preview, snapshots), so pass none.
+  Add pages as `<Route>`s inside a `<Routes>` in `App.jsx`, and link with
+  `<Link>`/`<NavLink>` from `react-router`. Never add a second router, and never
+  swap this one for a `HashRouter`.

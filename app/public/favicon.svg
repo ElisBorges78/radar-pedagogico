@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <title>Mapa das Vozes</title>
-  <rect width="32" height="32" rx="8" fill="#1a3a2a"/>
-  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#f5c842" font-family="serif">♦</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0d1015"/><rect x="10" y="4" width="12" height="9" rx="1.5" fill="#b8f23c"/><rect x="13" y="6.5" width="2" height="3" fill="#0d1015"/><rect x="17" y="6.5" width="2" height="3" fill="#0d1015"/><rect x="8" y="13" width="16" height="15" rx="3" fill="#b8f23c"/><path d="M13 19h6M16 16v6" stroke="#0d1015" stroke-width="2.2" stroke-linecap="round"/></svg>

@@ -1,6 +1,6 @@
 # Project Setup
 
-Last updated: 2026-11-18 — backup reminder on Painel
+Last updated: <!-- update this after each change -->
 
 Factual state of this project, for the assistant's reference. Record project
 state here only — structure, installed packages, active patterns. Keep it brief.
@@ -62,23 +62,23 @@ package.json · vite.config.js · tailwind.config.cjs
 
 `dist/` is committed (the deploy reads from it); `node_modules/` is ignored.
 
-## Current app (pt-BR)
+## Project notes
 
-"Revisa" — vehicle maintenance + parts stock. Routes: / (Painel, alerts), /veiculos, /veiculos/:id (history, parts replaced, new service form), /estoque, /atalhos (Atalhos.jsx: big one-tap actions — nova revisão, dar baixa, entrada de peças, compras; pickers then reuse RevisaoForm/MovimentoForm), /compras (auto purchase report: print/CSV/copy; every request = 15 units, LOTE_PEDIDO).
-- src/lib/dados.jsx: DadosProvider context (veiculos, revisoes, pecas, solicitacoes + derived alerts). src/lib/estoque.js: darBaixa/darEntrada/verificarReposicao (auto stock deduction + purchase request when quantidade <= estoque_minimo). src/lib/utils.js: dates/status helpers. src/lib/pb.js: shared PocketBase client.
-- Data collections (open rules, no login): veiculos, pecas, revisoes, pecas_trocadas, movimentacoes, solicitacoes_compra.
-- Theme: @theme tokens in index.css (paper/ink/amber, Barlow Condensed + Barlow + IBM Plex Mono via index.html link). Component classes: btn, input, card, card-strong, h-display.
-- Browser notifications are optional (Painel button); no email/cron.
-- Installable from the browser (manifest.webmanifest + icon-192/512.png + apple-touch-icon.png in public/, relative paths, no service worker; still needs internet to save).
-- /backup also has "Apagar dados de exemplo" (deletes all records of the 6 data collections after typing APAGAR; leaves `backups`).
-- /backup (Backup.jsx): downloads all data as spreadsheets (CSV per table) + full JSON copy to local disk. No offline queue (storage mandate: data only in the platform store); forms keep their draft and show a "sem internet" message when saving fails offline.  Each full backup logs a record in `backups` (open rules); Painel shows a reminder when none or >=15 days old.
+**USB Game Hub** (pt-BR) — single-page site, dark "hardware" theme (lime accent), fonts Chakra Petch / IBM Plex Sans / IBM Plex Mono declared in `@theme` in `src/index.css`.
+
+- `src/App.jsx` — routes (`/` Home, `/kit`, 404) inside a shared Layout (header, footer, scroll-to-hash); Home = hero, library (CRUD on the `games` store), pendrive calculator (UI state only), saves guide, Windows app section.
+- `src/pages/Kit.jsx` — "Kit do pendrive" page: step-by-step, portable-game checklist (UI state only), target-PC notes, PyInstaller .exe tip.
+- `src/components/GameDialog.jsx` — add/edit game dialog; `src/lib/pb.js` shared PocketBase client; `src/lib/util.js` helpers (slugify, launch command, hub_catalog.json export).
+- Store `games`: title, save_mode (env|homedir), extra_args, exe_path, source (folder|zip|rar), size_gb, largest_file_gb, created. Open rules (no login).
+- Desktop app: the owner's Tkinter script is served at `/static/usb-game-hub.py` (adapted for Windows + Linux: Wine for .exe on Linux, per-game "save_to_usb" option; post-install import of saves/mods folder + "Importar Mods (ZIP/RAR)" button; `games` store has `save_to_usb` bool and `platform` select).
+- Dev has 3 demo games; production starts empty.
 
 ## Routing & asset paths
 
 The published `dist/` is served from more than one base path (the live site at
 `/`, and read-only history snapshots under a longer prefix). The build uses a
 relative asset base plus a `<base href>` in `index.html` so the same output
-works from any of them — so two rules keep links and assets from breaking:
+works from any of them — so these rules keep links and assets from breaking:
 
 - **Never hardcode root-absolute URLs** (a leading `/`) for in-app assets or
   links — `/logo.png`, `/about`, `fetch("/data.json")`. Import assets
@@ -89,19 +89,19 @@ works from any of them — so two rules keep links and assets from breaking:
     resolves the same on every base path (live, preview, snapshots) because it's
     mapped outside the app, not bundled into `dist/`. Reference these **exactly**
     as `/static/<file>` (e.g. `<img src="/static/photo.jpg">`) — leading slash and
-    all. This is the one allowed root-absolute path. Never copy a `static/` asset
-    into the app (`public/`, `src/`) and never reach it with a relative `../`
-    path. (The get-image skill saves design images into `static/` and prints the
-    `/static/<file>` path to use verbatim.)
-- **If you add a router**, set its basename from the document base, never a
-  literal `/`:
-
-  ```jsx
-  import { createBrowserRouter } from "react-router";
-  // strip the trailing slash; "/" becomes "" which react-router wants
-  const basename = new URL(document.baseURI).pathname.replace(/\/$/, "");
-  const router = createBrowserRouter(routes, { basename });
-  ```
-
-  (or `<BrowserRouter basename={basename}>`). This makes the app mount
-  correctly whether served from `/` or a longer prefix.
+    all. Never copy a `static/` asset into the app (`public/`, `src/`) and never
+    reach it with a relative `../` path. (The get-image skill saves design images
+    into `static/` and prints the `/static/<file>` path to use verbatim.)
+  - **Exception — `/.sfs/…`, the fonts.** The platform serves Google Fonts at
+    the fixed path `/.sfs/css2?family=…`, the same on every base path. Load
+    them exactly as your instructions say: one
+    `<link vite-ignore rel="stylesheet" href="/.sfs/css2?family=…&display=swap" />`
+    in `index.html`, leading slash and `vite-ignore` included. Never make it
+    relative.
+  - These two are the only allowed root-absolute paths.
+- **The router is already set up.** `src/main.jsx` wraps the app in one
+  `<BrowserRouter>`, and the platform gives it the right basename for whichever
+  base path the site is served from (live, preview, snapshots), so pass none.
+  Add pages as `<Route>`s inside a `<Routes>` in `App.jsx`, and link with
+  `<Link>`/`<NavLink>` from `react-router`. Never add a second router, and never
+  swap this one for a `HashRouter`.

@@ -1,14 +1,16 @@
 {
-  "name": "MARÉTEC",
-  "short_name": "MARÉTEC",
-  "description": "Tecnologia que preserva saberes, histórias que atravessam marés. Plataforma das marisqueiras de Cururupu.",
+  "name": "Intranet IEMA",
+  "short_name": "Intranet IEMA",
+  "description": "Portal central da Intranet IEMA — acesso rápido aos sistemas acadêmicos, mural de avisos, agenda e suporte técnico.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0a1628",
-  "theme_color": "#0a1628",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b4f6c",
+  "theme_color": "#0b4f6c",
   "lang": "pt-BR",
-  "categories": ["education", "lifestyle"],
+  "categories": ["education", "productivity"],
   "icons": [
     {
       "src": "icons/icon-72.png",
@@ -59,13 +61,36 @@
       "purpose": "any maskable"
     }
   ],
+  "shortcuts": [
+    {
+      "name": "Lançar Notas",
+      "short_name": "Notas",
+      "description": "Abrir lançamento de notas",
+      "url": "./?section=lancamentos",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Lançar Frequências",
+      "short_name": "Frequência",
+      "description": "Abrir lançamento de frequências",
+      "url": "./?section=frequencias",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Acessar Ibutumy",
+      "short_name": "Ibutumy",
+      "description": "Abrir o sistema Ibutumy",
+      "url": "./?section=ibutumy",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96" }]
+    }
+  ],
   "screenshots": [
     {
-      "src": "screenshot-mobile.png",
-      "sizes": "390x844",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "MARÉTEC — Marisqueiras de Cururupu"
+      "src": "icons/screenshot-wide.svg",
+      "sizes": "1280x720",
+      "type": "image/svg+xml",
+      "form_factor": "wide",
+      "label": "Dashboard da Intranet IEMA"
     }
   ]
 }

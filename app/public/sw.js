@@ -1,51 +1,49 @@
-const CACHE_NAME = 'mapa-das-vozes-v2';
+// MARÉTEC Service Worker — v1.0
+const CACHE_NAME = 'maretec-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
 ];
 
-self.addEventListener('install', (event) => {
+// Install: cache core assets
+self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+// Activate: clean old caches
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  // Network first for everything; cache only as offline fallback
+// Fetch: network-first, fallback to cache
+self.addEventListener('fetch', event => {
+  // Skip non-GET and cross-origin requests
+  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  const isApi = url.pathname.includes('/api/') || url.hostname !== self.location.hostname;
-
-  if (isApi) {
-    event.respondWith(
-      fetch(event.request).catch(() => new Response('{"error":"offline"}', {
-        headers: { 'Content-Type': 'application/json' }
-      }))
-    );
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/.sfs")) return;
 
   event.respondWith(
     fetch(event.request)
-      .then((response) => {
-        if (response.ok && event.request.method === 'GET') {
+      .then(response => {
+        // Cache successful responses
+        if (response.ok) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
   );
 });

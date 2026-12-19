@@ -1,3 +1,4 @@
+import Acervo from "../components/Acervo.jsx";
 import { useState } from 'react';
 import { pontosDoMapa, tiposLegenda } from '../data/mapa.js';
 
@@ -181,6 +182,7 @@ export default function Mapa() {
                     📜 CONHECER HISTÓRIA
                   </button>
                 </div>
+                <Acervo compacto secao={`ponto-${ponto.id}`} titulo="Fotos e vídeos deste lugar" />
               </div>
             </div>
           </div>
@@ -213,6 +215,7 @@ export default function Mapa() {
           </div>
         </div>
       </div>
+      <Acervo secao="mapa" titulo="Fotos e vídeos do território" subtitulo="Registros dos lugares do Mapa Vivo" />
     </main>
   );
 }

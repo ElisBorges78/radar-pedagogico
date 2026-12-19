@@ -1,3 +1,4 @@
+import Acervo from "../components/Acervo.jsx";
 import { Link } from 'react-router';
 import { marisqueiras } from '../data/marisqueiras.js';
 
@@ -34,11 +35,12 @@ export default function Marisqueiras() {
                     src={m.foto}
                     alt={`Retrato de ${m.nome}, marisqueira de Cururupu`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    style={m.posicaoFoto ? { objectPosition: m.posicaoFoto } : undefined}
                   />
                 </div>
                 <div className="p-5">
                   <h2 className="font-display font-bold text-white text-xl mb-1">{m.nome}</h2>
-                  <p className="text-ocean-400 text-sm font-body italic mb-3">"{m.apelido}"</p>
+                  <p className="text-ocean-400 text-sm font-body italic mb-3">{m.mensagem ? m.apelido : `"${m.apelido}"`}</p>
                   <p className="text-ocean-300 text-sm font-body line-clamp-3 leading-relaxed">
                     {m.historia.slice(0, 100)}...
                   </p>
@@ -54,6 +56,7 @@ export default function Marisqueiras() {
           ))}
         </div>
       </div>
+      <Acervo secao="marisqueiras" titulo="Fotos e registros" subtitulo="Imagens e vídeos enviados pelo projeto" />
     </main>
   );
 }

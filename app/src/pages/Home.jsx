@@ -1,378 +1,168 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { marisqueiras } from '../data/marisqueiras.js';
-import Acervo from '../components/Acervo.jsx';
-import { useMidias, fonteVideo } from '../lib/midias.js';
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import ArrowRight from "icon:arrow-right";
+import GraduationCap from "icon:graduation-cap";
+import FileUp from "icon:file-up";
+import Building2 from "icon:building-2";
+import { COURSES, AREAS } from "../data/courses.js";
+import { pb } from "../lib/pb.js";
+import TalentCard from "../components/TalentCard.jsx";
 
-
-function DocModal({ onClose, doc }) {
-  const fonte = doc ? fonteVideo(doc, true) : null;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
-      role="dialog"
-      aria-modal="true"
-      aria-label={doc?.titulo || 'Documentário Vozes da Maré'}
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-4xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute -top-10 right-0 text-white/70 hover:text-white text-sm font-body flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
-          aria-label="Fechar documentário"
-        >
-          ✕ Fechar
-        </button>
-        <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl bg-ocean-950">
-          {fonte && fonte.tipo === "arquivo" && (
-            <video src={fonte.src} controls autoPlay className="w-full h-full bg-black" title={doc.titulo} />
-          )}
-          {fonte && fonte.tipo === "embed" && (
-            <iframe
-              src={fonte.src}
-              title={doc.titulo}
-              className="w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-          )}
-          {!fonte && (
-            <div className="w-full h-full flex items-center justify-center text-center p-6">
-              <p className="text-ocean-200 font-body text-lg">
-                O documentário Vozes da Maré será publicado aqui em breve.
-              </p>
-            </div>
-          )}
-        </div>
-        <p className="text-center text-white/50 text-xs font-body mt-3">
-          Clique fora do vídeo para fechar
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function WaveIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 120 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M0 10 Q15 0 30 10 Q45 20 60 10 Q75 0 90 10 Q105 20 120 10" stroke="currentColor" strokeWidth="2" fill="none" />
-    </svg>
-  );
-}
+const steps = [
+  { icon: GraduationCap, title: "Conclui o 3º ano", text: "Você termina o curso técnico junto com o Ensino Médio, com o diploma na mão." },
+  { icon: FileUp, title: "Envia o currículo", text: "Preenche um formulário rápido e anexa o PDF. Leva poucos minutos." },
+  { icon: Building2, title: "Empresas encontram você", text: "Quem está contratando navega pelo banco, baixa o currículo e entra em contato." },
+];
 
 export default function Home() {
-  const [docAberto, setDocAberto] = useState(false);
-  const { midias: docs } = useMidias('documentario');
-  const doc = docs.find((m) => m.tipo === 'documentario') || docs.find((m) => m.tipo === 'video') || null;
-  const sectionsRef = useRef([]);
+  const [latest, setLatest] = useState([]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('opacity-100', 'translate-y-0');
-            entry.target.classList.remove('opacity-0', 'translate-y-8');
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    sectionsRef.current.forEach((el) => { if (el) observer.observe(el); });
-    return () => observer.disconnect();
+    const controller = new AbortController();
+    pb.collection("curriculos")
+      .getList(1, 3, { sort: "-created", signal: controller.signal, requestKey: null })
+      .then((r) => setLatest(r.items))
+      .catch((e) => {
+        if (e?.isAbort || e?.name === "AbortError") return;
+        console.error(e);
+      });
+    return () => controller.abort();
   }, []);
 
-  const addRef = (el) => {
-    if (el && !sectionsRef.current.includes(el)) sectionsRef.current.push(el);
-  };
+  const featured = AREAS.map((a) => COURSES.find((c) => c.area === a));
 
   return (
-    <main>
+    <>
       {/* HERO */}
-      <section
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
-        aria-label="Seção principal"
-      >
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <img
-            src="/static/stock_hero-mangue-3690e5-0.jpg"
-            alt="Manguezal de Cururupu ao amanhecer"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-ocean-950/70 via-ocean-950/60 to-ocean-950/90" />
-        </div>
-
-        {/* Floating wave decoration */}
-        <div className="absolute bottom-0 left-0 right-0 opacity-30">
-          <WaveIcon className="w-full text-ocean-400 h-12" />
-        </div>
-
-        {/* Hero content */}
-        <div className="relative z-10 text-center px-4 sm:px-6 max-w-4xl mx-auto">
-          <div
-            className="inline-flex items-center gap-2 bg-ocean-800/60 border border-ocean-600/50 rounded-full px-4 py-1.5 mb-8 text-ocean-200 text-sm font-body backdrop-blur-sm"
-            style={{ animation: 'fadeDown 0.8s ease both' }}
-          >
-            <span>🌊</span>
-            <span>Cururupu, Maranhão</span>
+      <section className="relative overflow-hidden">
+        <div className="grain absolute inset-0 opacity-70" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.15fr_1fr] md:pb-24 md:pt-20">
+          <div>
+            <img
+              src="/static/iema-logo.png"
+              alt="IEMA — Instituto de Educação, Ciência e Tecnologia do Maranhão, IP Cururupu"
+              width="194"
+              height="148"
+              className="rise mb-6 h-24 w-auto rounded-2xl bg-white p-2 shadow-sm sm:h-28"
+            />
+            <p className="rise inline-block rounded-full bg-amber px-4 py-1 text-sm font-bold uppercase tracking-wider text-ink">
+              IEMA Cururupu · Maranhão
+            </p>
+            <h1 className="rise d1 mt-5 text-[2.4rem] font-extrabold leading-[1.02] tracking-tight text-brand sm:text-6xl lg:text-7xl">
+              Conecta<span className="underline decoration-amber decoration-[10px] underline-offset-[6px]">Tec</span>-IEMA
+            </h1>
+            <p className="rise d2 mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              Conheça os cursos técnicos do IEMA e, quando o 3º ano chega ao fim, deixe seu currículo
+              pronto aqui para as empresas que procuram jovens preparados.
+            </p>
+            <div className="rise d3 mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/cursos" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-base font-semibold text-white transition hover:bg-ink">
+                Ver os cursos <ArrowRight width="20" height="20" />
+              </Link>
+              <Link to="/enviar-curriculo" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-brand px-7 text-base font-semibold text-brand transition hover:bg-brand-soft">
+                Sou formando: enviar currículo
+              </Link>
+            </div>
           </div>
 
-          <h1
-            className="font-display font-black text-5xl sm:text-7xl lg:text-8xl text-white tracking-tight mb-6 leading-none"
-            style={{ animation: 'fadeDown 0.9s 0.1s ease both' }}
-          >
-            MARÉTEC
-          </h1>
-
-          <p
-            className="font-display italic text-xl sm:text-2xl text-sand-300 mb-8"
-            style={{ animation: 'fadeDown 0.9s 0.2s ease both' }}
-          >
-            Tecnologia, cultura e inovação a serviço dos saberes<br className="hidden sm:block" />
-            das marisqueiras de Cururupu.
-          </p>
-
-          <p
-            className="font-body text-base sm:text-lg text-white/80 max-w-2xl mx-auto mb-12 leading-relaxed"
-            style={{ animation: 'fadeDown 0.9s 0.3s ease both' }}
-          >
-            O MARÉTEC é uma plataforma digital criada para valorizar, preservar e divulgar os
-            conhecimentos, histórias, técnicas e tradições das marisqueiras de Cururupu, conectando
-            saberes construídos ao longo de gerações à tecnologia.
-          </p>
-
-          <a
-            href="#blocos"
-            className="inline-flex items-center gap-3 bg-sand-500 hover:bg-sand-400 text-ocean-950 font-body font-bold px-8 py-4 rounded-full transition-all duration-300 hover:scale-105 shadow-lg shadow-sand-900/40 text-base"
-            style={{ animation: 'fadeDown 0.9s 0.4s ease both' }}
-            aria-label="Entrar na maré — navegar pelo site"
-          >
-            <span>🌊</span>
-            <span>ENTRAR NA MARÉ</span>
-          </a>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 text-xs font-body flex flex-col items-center gap-2">
-          <span>role para baixo</span>
-          <div className="w-0.5 h-8 bg-white/20 animate-pulse" />
+          <div className="rise d2 relative mx-auto w-full max-w-md md:max-w-none">
+            <div aria-hidden="true" className="absolute -bottom-4 -left-4 h-full w-full rounded-[2rem] bg-brand" />
+            <img
+              src="/static/stock_iema-students-3e6c8f-0.jpg"
+              alt="Dois estudantes trabalhando em computadores em um laboratório"
+              className="relative aspect-[4/5] w-full rounded-[2rem] border-4 border-ink object-cover"
+            />
+            <div className="absolute -right-2 bottom-6 max-w-[11rem] rounded-2xl border-2 border-ink bg-amber p-4 shadow-[4px_4px_0_0_#0a1a3a] sm:-right-5">
+              <p className="font-display text-4xl font-extrabold leading-none text-ink">3 anos</p>
+              <p className="mt-1 text-sm font-semibold text-ink">Ensino Médio + curso técnico</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* BLOCOS PRINCIPAIS */}
-      <div id="blocos" className="bg-ocean-950">
-
-        {/* BLOCO 1 — Marisqueiras */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div
-              ref={addRef}
-              className="opacity-0 translate-y-8 transition-all duration-700 text-center mb-16"
-            >
-              <div className="inline-block text-sand-400 text-sm font-body uppercase tracking-widest mb-3">
-                Por trás de cada maré, existe uma história
-              </div>
-              <h2 className="font-display font-black text-4xl sm:text-5xl text-white mb-4">
-                Quem são as<br />Marisqueiras?
-              </h2>
-              <WaveIcon className="mx-auto text-ocean-500 h-6 w-32 mt-4" />
+      {/* CURSOS */}
+      <section className="bg-white py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <h2 className="text-4xl font-extrabold tracking-tight text-brand md:text-5xl">Cursos para cada vocação</h2>
+              <p className="mt-3 max-w-xl text-lg text-muted">Quatro áreas e oito cursos. Escolha o que combina com você.</p>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-              {marisqueiras.map((m, i) => (
-                <Link
-                  key={m.id}
-                  to={`/marisqueiras/${m.id}`}
-                  ref={addRef}
-                  className="opacity-0 translate-y-8 transition-all duration-700 group"
-                  style={{ transitionDelay: `${i * 100}ms` }}
-                  aria-label={`Conhecer a história de ${m.nome}`}
-                >
-                  <article className="bg-ocean-900 border border-ocean-700 rounded-2xl overflow-hidden hover:border-sand-500 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-ocean-900/50">
-                    <div className="aspect-square overflow-hidden">
-                      <img
-                        src={m.foto}
-                        alt={`Retrato de ${m.nome}, marisqueira de Cururupu`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        style={m.posicaoFoto ? { objectPosition: m.posicaoFoto } : undefined}
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-display font-bold text-white text-lg">{m.nome}</h3>
-                      <p className="text-ocean-400 text-sm font-body">{m.apelido}</p>
-                      <p className="text-sand-400 text-xs font-body mt-2 flex items-center gap-1">
-                        <span>🐚</span> Marisqueira
-                      </p>
-                    </div>
-                  </article>
-                </Link>
-              ))}
-            </div>
-
-            <div className="text-center">
-              <Link
-                to="/marisqueiras"
-                className="inline-flex items-center gap-2 text-sand-400 hover:text-sand-300 font-body font-medium border-b border-sand-600 hover:border-sand-400 transition-colors pb-1"
-              >
-                Ver todas as histórias →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Documentário */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 bg-ocean-900/50">
-          <div
-            ref={addRef}
-            className="opacity-0 translate-y-8 transition-all duration-700 max-w-4xl mx-auto text-center"
-          >
-            <div className="inline-block text-mangrove-400 text-sm font-body uppercase tracking-widest mb-3">
-              Um documentário sobre mulheres, território e memória
-            </div>
-            <h2 className="font-display font-black text-3xl sm:text-4xl text-white mb-6">
-              Vozes da Maré
-            </h2>
-            <p className="text-ocean-300 font-body mb-8 text-lg leading-relaxed">
-              As histórias que você leu têm voz. Assista ao documentário completo que reúne
-              os relatos, as imagens e as emoções das marisqueiras de Cururupu.
-            </p>
-            <div className="relative bg-ocean-950 border border-ocean-700 rounded-2xl aspect-video overflow-hidden group cursor-pointer" onClick={() => setDocAberto(true)}>
-              {/* Thumbnail de fundo */}
-              <img
-                src="/static/stock_hero-mangue-3690e5-0.jpg"
-                alt="Cena do documentário Vozes da Maré"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-70 transition-opacity duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ocean-950/80 via-ocean-950/20 to-transparent" />
-              {/* Conteúdo central */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <button
-                  type="button"
-                  onClick={() => setDocAberto(true)}
-                  aria-label="Assistir ao documentário Vozes da Maré"
-                  className="w-20 h-20 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 mb-4"
-                >
-                  <span className="text-ocean-950 text-3xl ml-1">▶</span>
-                </button>
-                <p className="text-white font-display font-bold text-2xl drop-shadow-lg">Vozes da Maré</p>
-                <p className="text-ocean-200 font-body text-sm mt-1 drop-shadow">Documentário completo — clique para assistir</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* BLOCO 2 — Você Sabia */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div
-              ref={addRef}
-              className="opacity-0 translate-y-8 transition-all duration-700 text-center mb-16"
-            >
-              <div className="inline-block text-sand-400 text-sm font-body uppercase tracking-widest mb-3">
-                Conhecimentos que podem estar escondidos em uma simples maré
-              </div>
-              <h2 className="font-display font-black text-4xl sm:text-5xl text-white mb-4">
-                Você Sabia?
-              </h2>
-              <WaveIcon className="mx-auto text-ocean-500 h-6 w-32 mt-4" />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-              {[
-                { emoji: '🦀', titulo: 'O caranguejo e seus segredos', resumo: 'As marisqueiras possuem conhecimentos tradicionais sobre diferentes espécies encontradas no território.' },
-                { emoji: '🌱', titulo: 'A vida dentro do manguezal', resumo: 'O manguezal possui uma importância fundamental para diferentes espécies e para as comunidades que dependem dele.' },
-                { emoji: '🧺', titulo: 'Técnicas transmitidas entre gerações', resumo: 'Muitas técnicas utilizadas pelas marisqueiras são aprendidas através da observação e da transmissão entre gerações.' },
-                { emoji: '🗣️', titulo: 'Palavras que o mar conhece', resumo: 'Existem palavras, expressões e formas de interpretar o território que fazem parte do conhecimento cultural das comunidades.' },
-              ].map((s, i) => (
-                <div
-                  key={s.titulo}
-                  ref={addRef}
-                  className="opacity-0 translate-y-8 transition-all duration-700 bg-ocean-900 border border-ocean-700 rounded-2xl p-6 hover:border-sand-500 transition-colors"
-                  style={{ transitionDelay: `${i * 80}ms` }}
-                >
-                  <div className="text-3xl mb-3">{s.emoji}</div>
-                  <div className="text-sand-400 text-xs font-body uppercase tracking-wider mb-2">VOCÊ SABIA?</div>
-                  <h3 className="font-display font-bold text-white text-xl mb-3">{s.titulo}</h3>
-                  <p className="text-ocean-300 font-body text-sm leading-relaxed mb-4">{s.resumo}</p>
-                  <Link
-                    to="/saberes"
-                    className="inline-flex items-center gap-1 text-sand-400 hover:text-sand-300 text-sm font-body font-medium border border-ocean-600 hover:border-sand-500 px-4 py-2 rounded-full transition-all"
-                  >
-                    SAIBA MAIS →
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* BLOCO 3 — Receitas */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 bg-ocean-900/50">
-          <div
-            ref={addRef}
-            className="opacity-0 translate-y-8 transition-all duration-700 max-w-7xl mx-auto text-center"
-          >
-            <div className="inline-block text-sand-400 text-sm font-body uppercase tracking-widest mb-3">
-              Receitas, técnicas e conhecimentos transmitidos entre gerações
-            </div>
-            <h2 className="font-display font-black text-4xl sm:text-5xl text-white mb-8">
-              Saberes que se fazem<br />com as Mãos
-            </h2>
-            <Link
-              to="/receitas"
-              className="inline-flex items-center gap-2 bg-sand-500 hover:bg-sand-400 text-ocean-950 font-body font-bold px-8 py-4 rounded-full transition-all duration-300 hover:scale-105"
-            >
-              🍲 Explorar Receitas & Técnicas
+            <Link to="/cursos" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline underline-offset-4">
+              Ver todos os cursos <ArrowRight width="18" height="18" />
             </Link>
           </div>
-        </section>
 
-        {/* BLOCO 4 — Mapa */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div
-              ref={addRef}
-              className="opacity-0 translate-y-8 transition-all duration-700 text-center mb-12"
-            >
-              <div className="inline-block text-sand-400 text-sm font-body uppercase tracking-widest mb-3">
-                Um território contado por quem vive nele
-              </div>
-              <h2 className="font-display font-black text-4xl sm:text-5xl text-white mb-4">
-                Mapa Vivo
-              </h2>
-              <p className="text-ocean-300 font-body max-w-xl mx-auto">
-                Cada ponto no mapa é uma história. Clique e descubra o significado de cada lugar
-                para as marisqueiras de Cururupu.
-              </p>
-            </div>
-            <div className="text-center">
-              <Link
-                to="/mapa"
-                className="inline-flex items-center gap-2 bg-mangrove-600 hover:bg-mangrove-500 text-white font-body font-bold px-8 py-4 rounded-full transition-all duration-300 hover:scale-105"
-              >
-                🗺️ Explorar o Mapa Vivo
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((c, i) => (
+              <li key={c.name}>
+                <Link to={`/cursos#${encodeURIComponent(c.area)}`} className="group flex h-full flex-col rounded-3xl border-2 border-ink/10 bg-cream p-6 transition hover:-translate-y-1 hover:border-brand">
+                  <span aria-hidden="true" className="font-display text-5xl font-extrabold text-amber-deep">0{i + 1}</span>
+                  <h3 className="mt-2 text-2xl font-bold text-brand">{c.area}</h3>
+                  <p className="mt-2 text-muted">{COURSES.filter((x) => x.area === c.area).map((x) => x.name).join(" · ")}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-brand">
+                    Explorar <ArrowRight width="18" height="18" className="transition group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/banco-de-talentos" className="flex h-full flex-col justify-between rounded-3xl bg-brand p-6 text-white transition hover:bg-ink">
+                <span className="font-display text-3xl font-extrabold">Já se formou?</span>
+                <span className="mt-2 text-white">Veja quem já deixou o currículo no Banco de Talentos.</span>
+                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-amber">Abrir o banco <ArrowRight width="18" height="18" /></span>
               </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* COMO FUNCIONA */}
+      <section className="py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="max-w-2xl text-4xl font-extrabold tracking-tight text-brand md:text-5xl">Do 3º ano ao primeiro emprego</h2>
+          <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            {steps.map((s, i) => (
+              <li key={s.title} className="relative rounded-3xl border-2 border-ink bg-white p-7 shadow-[6px_6px_0_0_#f5a300]">
+                <span className="font-display absolute -top-5 left-6 grid size-10 place-items-center rounded-full bg-ink text-lg font-extrabold text-white">{i + 1}</span>
+                <s.icon width="32" height="32" className="mt-2 text-brand" />
+                <h3 className="mt-4 text-2xl font-bold text-ink">{s.title}</h3>
+                <p className="mt-2 text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* TALENTOS RECENTES */}
+      {latest.length > 0 && (
+        <section className="bg-white py-16 md:py-24">
+          <div className="mx-auto max-w-6xl px-5">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <h2 className="text-4xl font-extrabold tracking-tight text-brand md:text-5xl">Currículos recentes</h2>
+              <Link to="/banco-de-talentos" className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand underline underline-offset-4">
+                Ver todos <ArrowRight width="18" height="18" />
+              </Link>
+            </div>
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {latest.map((item) => <TalentCard key={item.id} item={item} />)}
             </div>
           </div>
         </section>
-      </div>
+      )}
 
-      <div className="bg-ocean-950 pb-20">
-        <Acervo secao="home" titulo="Imagens e vídeos do projeto" subtitulo="Registros enviados pela equipe do MARÉTEC" />
-      </div>
-      {docAberto && <DocModal doc={doc} onClose={() => setDocAberto(false)} />}
-
-      <style>{`
-        @keyframes fadeDown {
-          from { opacity: 0; transform: translateY(-20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-    </main>
+      {/* CTA */}
+      <section className="bg-amber">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-14 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">Terminou o 3º ano? Seu currículo cabe aqui.</h2>
+            <p className="mt-2 text-lg text-ink">Leva poucos minutos e fica à vista de quem contrata.</p>
+          </div>
+          <Link to="/enviar-curriculo" className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-7 text-base font-semibold text-white hover:bg-brand">
+            Enviar meu currículo <ArrowRight width="20" height="20" />
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

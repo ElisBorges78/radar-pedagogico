@@ -1,16 +1,13 @@
 {
-  "name": "intranet-iema",
+  "name": "my-site",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:local": "vite --config vite.local.config.js --host 0.0.0.0",
     "build": "vite build --mode preview",
     "build:prod": "vite build",
-    "build:local": "vite build --config vite.local.config.js",
-    "preview": "vite preview",
-    "preview:local": "vite preview --config vite.local.config.js --host 0.0.0.0 --port 3000"
+    "preview": "vite preview"
   },
   "dependencies": {},
   "devDependencies": {}

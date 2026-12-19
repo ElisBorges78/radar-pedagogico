@@ -1,6 +1,5 @@
 # Project Setup
 
-Last updated: <!-- update this after each change -->
 
 Factual state of this project, for the assistant's reference. Record project
 state here only — structure, installed packages, active patterns. Keep it brief.
@@ -24,8 +23,7 @@ no double-invocation).
 Provided by the platform (available at runtime — never add these to
 `package.json`): React, react-dom, react-router, Vite, @vitejs/plugin-react,
 lucide-react, pocketbase, `tailwind-merge`, and the Tailwind v4 engine itself.
-This project has **no dependencies of its own** — `package.json` is empty and
-there is no `node_modules`. Do not `npm install` anything for styling.
+The project's own package is `pdfjs-dist` (reads edital PDFs). Do not `npm install` anything for styling.
 
 ## Tailwind v4 notes
 
@@ -49,30 +47,23 @@ This is Tailwind **v4**, not v3. Almost all utilities are identical, but:
 
 ## Structure
 
-IEMA site (Portuguese, pt-BR): courses + graduates résumé bank ("Banco de Talentos").
-
 ```
 src/
-  App.jsx                 # Routes inside shared Layout
-  components/Layout.jsx   # header, mobile menu, footer
-  components/Logo.jsx     # official IEMA logo (/static/iema-logo.png)
-  components/TalentCard.jsx
-  data/courses.js         # the 8 real IEMA courses in 4 areas (edit here)
-  lib/pb.js               # shared PocketBase client
-  pages/Home, Cursos, BancoTalentos, EnviarCurriculo, Admin, NotFound
+  App.jsx      # Root component — replace with the user's app
+  main.jsx     # Entry point — renders <App/> into #root, imports index.css
+  index.css    # @import "tailwindcss" + @config bridge
+public/
+  favicon.svg  # Placeholder — replace with the user's mark
+index.html
+package.json · vite.config.js · tailwind.config.cjs
 ```
 
-Routes: / · /cursos · /banco-de-talentos (?curso=) · /enviar-curriculo · /admin
-Data: collection `curriculos` (visitors may create with consent=true; list/view only approved=true or staff). Auth collection `staff` (closed signup) logs into /admin to approve/hide/delete. Admin login admin@iema.site exists in dev and live.
-Theme tokens in src/index.css @theme; fonts Bricolage Grotesque + Public Sans (link in index.html).
-Images: /static/stock_iema-students-3e6c8f-*.jpg
+`dist/` is committed (the deploy reads from it); `node_modules/` is ignored.
 
-## Starting point
+## Project notes
 
-`App.jsx` ships a placeholder welcome page. Replace its contents with whatever
-the user is building. Also replace the placeholder `<title>`, meta
-description and `public/favicon.svg` with ones that match the
-business — see your instructions for the full checklist.
+- docs/gabarito.md — the Gabarito study-plan platform (routes, parser, plan generator, data). Read before working on it.
+- Theme tokens (paper/ink/marker colours, Fraunces + Hanken Grotesk) live in the `@theme` block of `src/index.css`; shared classes `.btn`, `.card`, `.field`, `.chip`, `.check`, `.marker` are in the same file.
 
 ## Routing & asset paths
 

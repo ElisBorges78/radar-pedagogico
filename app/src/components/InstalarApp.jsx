@@ -1,45 +1,59 @@
-import { useEffect, useState } from "react";
-import { MonitorDown } from "lucide-react";
+import Download from "icon:download";
+import Smartphone from "icon:smartphone";
+import { useInstalar } from "../lib/instalar";
 
-// Oferece instalar o Radar como aplicativo (ícone na área de trabalho ou na tela do celular).
-export default function InstalarApp() {
-  const [evento, setEvento] = useState(null);
-  const [instalado, setInstalado] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(display-mode: standalone)").matches);
-  const [dica, setDica] = useState(false);
-
-  useEffect(() => {
-    const antes = (e) => { e.preventDefault(); setEvento(e); };
-    const depois = () => { setInstalado(true); setEvento(null); };
-    window.addEventListener("beforeinstallprompt", antes);
-    window.addEventListener("appinstalled", depois);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", antes);
-      window.removeEventListener("appinstalled", depois);
-    };
-  }, []);
-
-  if (instalado) return null;
-
-  async function instalar() {
-    if (evento) {
-      evento.prompt();
-      await evento.userChoice;
-      setEvento(null);
-    } else {
-      setDica((d) => !d);
-    }
-  }
-
+/** Botão compacto para o topo do site: só aparece quando o navegador oferece instalar. */
+export function BotaoInstalar() {
+  const { instalado, podeInstalar, instalar } = useInstalar();
+  if (instalado || !podeInstalar) return null;
   return (
-    <div className="rounded-2xl border border-radar/30 bg-ink-2 p-4 text-sm">
-      <button type="button" onClick={instalar} aria-expanded={evento ? undefined : dica} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-3 font-semibold text-ink hover:bg-paper">
-        <MonitorDown className="size-5" aria-hidden="true" /> Instalar como aplicativo
-      </button>
-      {dica && (
-        <p className="mt-3 text-[#d5e0e5]">
-          No computador, procure o ícone de instalar na barra de endereços ou, no menu do navegador, a opção &ldquo;Instalar&rdquo; ou &ldquo;Adicionar à tela inicial&rdquo;. No celular, use o menu do navegador e escolha &ldquo;Adicionar à tela inicial&rdquo;.
-        </p>
-      )}
-    </div>
+    <button type="button" className="btn btn-sm btn-light" onClick={instalar}>
+      <Download className="h-4 w-4" /> <span className="hidden sm:inline">Instalar app</span>
+      <span className="sm:hidden">Instalar</span>
+    </button>
+  );
+}
+
+/** Quadro da página inicial: instala com um clique ou explica o passo a passo do aparelho. */
+export function QuadroInstalar() {
+  const { instalado, podeInstalar, ios, instalar } = useInstalar();
+  return (
+    <section aria-labelledby="app-titulo" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-8">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-marker">
+          <Smartphone className="h-8 w-8" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="app-titulo" className="text-2xl font-extrabold sm:text-3xl">
+            Leve o Gabarito no celular e no computador
+          </h2>
+          <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
+            Instale como um aplicativo: ele ganha um ícone, abre em tela cheia e carrega mais rápido. Seu plano continua sincronizado em todos os aparelhos pelo mesmo link.
+          </p>
+          {instalado && <p className="mt-3 font-bold">O app já está instalado neste aparelho.</p>}
+          {!instalado && podeInstalar && (
+            <button type="button" className="btn mt-4" onClick={instalar}>
+              <Download className="h-5 w-5" /> Instalar o app agora
+            </button>
+          )}
+          {!instalado && !podeInstalar && (
+            <details className="mt-3" open={ios}>
+              <summary className="min-h-10 cursor-pointer font-bold underline">Como instalar no meu aparelho</summary>
+              <ul className="mt-2 grid gap-2 leading-relaxed">
+                <li>
+                  <strong>iPhone e iPad (Safari):</strong> toque em Compartilhar e escolha “Adicionar à Tela de Início”.
+                </li>
+                <li>
+                  <strong>Android (Chrome):</strong> toque nos três pontinhos e escolha “Instalar app” ou “Adicionar à tela inicial”.
+                </li>
+                <li>
+                  <strong>Computador (Chrome ou Edge):</strong> clique no ícone de instalar, no fim da barra de endereço, ou em Menu e depois “Instalar Gabarito”.
+                </li>
+              </ul>
+            </details>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
